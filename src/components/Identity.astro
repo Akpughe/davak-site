@@ -1,0 +1,41 @@
+---
+import { profile } from '../lib/site';
+---
+<div class="identity">
+  <a href="/about/" aria-label={'About ' + profile.name}>
+    <img src="/images/david.webp" alt="" width="72" height="72" fetchpriority="high" />
+  </a>
+  <h1>{profile.name}</h1>
+</div>
+
+<style>
+  .identity { display: flex; align-items: center; gap: clamp(14px, 1.45vw, 20px); }
+  a { flex: none; }
+  img {
+    display: block;
+    width: clamp(54px, 5.5vw, 70px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 26%;
+    border: 3px solid white;
+    border-radius: 24%;
+    rotate: -7deg;
+    box-shadow: 0 2px 4px #1112, 0 6px 12px #1111;
+  }
+  h1 { font-size: clamp(40px, 5.25vw, 66px); letter-spacing: -.067em; font-weight: 560; line-height: 1.08; }
+  @media (max-width: 400px) {
+    h1 { font-size: 10vw; }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    h1 {
+      transition: color .24s ease;
+      background:
+        radial-gradient(circle 1.22em at var(--x, -4em) var(--y, 50%), transparent 5%, var(--foreground) 100%),
+        repeating-radial-gradient(circle at var(--x, -4em) var(--y, 50%), #f97840 0 .8px, transparent 1.4px 3.5px),
+        color-mix(in srgb, var(--accent) 55%, var(--foreground));
+      background-clip: text;
+    }
+    h1.tracing:hover { color: transparent; }
+  }
+</style>

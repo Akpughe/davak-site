@@ -1,0 +1,152 @@
+---
+import Play from '@lucide/astro/icons/play';
+import Pause from '@lucide/astro/icons/pause';
+import Shuffle from '@lucide/astro/icons/shuffle';
+import ChevronUp from '@lucide/astro/icons/chevron-up';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import X from '@lucide/astro/icons/x';
+import Redo from '@lucide/astro/icons/redo';
+import '@fontsource/caveat/latin-500.css';
+---
+<div class="turntable">
+  <button type="button" data-player aria-label="Play a random song from my playlists" data-hint="Shuffle my playlists">
+    <span class="deck">
+      <img src="/images/turntable.webp" width="800" height="800" alt="" fetchpriority="high" />
+      <img class="disc" src="/images/turntable.webp" width="800" height="800" alt="" />
+    </span>
+    <span class="note" aria-hidden="true">
+      <span>Give it a spin</span>
+      <Redo size={40} stroke-width={1.1} />
+    </span>
+    <span class="transport"><Play size={17} fill="currentColor" /><Pause size={17} fill="currentColor" /></span>
+  </button>
+  <aside class="island" hidden aria-label="Music player">
+    <div class="controls">
+      <button class="details" type="button" aria-expanded="false" aria-controls="song-details" aria-label="Show player details">
+        <img class="art" width="40" height="40" alt="" />
+        <span class="info" aria-live="polite" aria-atomic="true">
+          <strong></strong>
+          <small></small>
+        </span>
+        <ChevronUp size={14}/>
+      </button>
+      <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <button class="toggle" type="button" aria-label="Pause song"><Play size={17} fill="currentColor"/><Pause size={17} fill="currentColor"/></button>
+      <button class="shuffle" type="button" aria-label="Shuffle to another song" title="Shuffle to another song"><Shuffle size={17}/></button>
+      <button class="dismiss" type="button" aria-label="Close music player"><X size={16}/></button>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+    <div id="song-details" inert>
+      <div class="panel">
+        <div class="source">
+          <a target="_blank" rel="noopener"><span></span><ArrowUpRight size={13}/></a>
+          <a class="full-track" target="_blank" rel="noopener" aria-label="Open song in Spotify">Spotify <ArrowUpRight size={13}/></a>
+          <button class="demo" type="button">Play DJ mix</button>
+        </div>
+        <div class="spotify"></div>
+        <audio controls src="/audio/in-the-mix.mp3" preload="none" hidden></audio>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  import { setupTurntable } from '../lib/turntable';
+  document.addEventListener('astro:page-load', () => {
+    const deck = document.querySelector<HTMLElement>('.turntable');
+    if (deck) setupTurntable(deck);
+  });
+</script>
+<style>
+  .turntable { width: clamp(212px, 21vw, 263px); position: relative; justify-self: center; margin: 0 20px 0 auto; }
+  [data-player] { display: block; width: 100%; position: relative; background: none; border: none; color: var(--foreground); }
+  .deck { display: block; position: relative; transform: rotate(9deg); filter: drop-shadow(1px 3px 2px #30170026) drop-shadow(5px 15px 13px #34170028); transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+  img { display: block; width: 100%; height: auto; }
+  .disc { position: absolute; inset: 0; clip-path: circle(36.2% at 44.1% 46.1%); transform-origin: 44.1% 46.1%; animation: spin 3.2s linear infinite paused; }
+  .playing .disc { animation-play-state: running; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .note { position: absolute; top: 71%; right: 107%; color: var(--secondary); font: 500 22px/1 'Caveat', cursive; white-space: nowrap; transform: rotate(-11deg); pointer-events: none; }
+  .note :global(svg) { position: absolute; top: -32px; right: -2px; transform: rotate(-20deg); }
+  .transport { display: grid; place-items: center; position: absolute; bottom: 2%; right: 7%; width: 44px; height: 44px; border-radius: 50%; background: #181816; color: white; box-shadow: 0 2px 5px #0003, inset 0 0 0 1px #fff3; transition: scale .25s; }
+  button:not(.playing) .transport :global(svg:last-child), .playing .transport :global(svg:first-child) { display: none; }
+  @media(hover:hover) {
+    button:hover .deck { transform: perspective(620px) translateY(-5px) var(--tilt, rotateX(0)) rotate(4deg); }
+    button:hover .transport { scale: 1.09; }
+  }
+  @media(max-width:1000px) { .turntable { margin-right: 8px; } .note { top: 94%; right: 93%; font-size: 19px; } }
+  @media(max-width:760px) {
+    .turntable { width: min(174px, 45vw); margin: 0 auto; }
+    .note { top: 81%; right: 107%; font-size: 17px; }
+    .turntable [data-player] { transform: translateX(24px); }
+    .transport { width: 36px; height: 36px; }
+  }
+  @media(prefers-reduced-motion: reduce) { button:hover .deck { transform: rotate(9deg); } }
+  @media(max-width: 355px) { .note { font-size: 15px; right: 104%; } }
+  @media(min-width: 620px) and (max-width: 760px) {
+    .turntable { margin: 0 12px 0 auto; }
+    .turntable [data-player] { transform: none; }
+    .note { top: 98%; right: 85%; }
+  }
+
+  .loading .disc { animation-play-state: paused; }
+  .loading .transport::before { content: ''; position: absolute; inset: 3px; border: 2px solid transparent; border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  .island [hidden] { display: none; }
+  .island {
+    position: fixed; z-index: 12; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%;
+    translate: -50% 0; width: min(356px, calc(100vw - 24px)); padding: 8px;
+    border-radius: 32px; background: #151514; color: #fff; overflow: hidden;
+    box-shadow: 0 12px 32px #0003, 0 2px 7px #0002, inset 0 0 0 1px #ffffff20;
+    animation: pop .42s cubic-bezier(.18,1.45,.38,1); transform-origin: bottom;
+    transition: width .36s cubic-bezier(.24,.85,.24,1),border-radius .32s;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.72); } }
+  .island.expanded { width: min(408px, calc(100vw - 24px)); border-radius: 26px; }
+  .controls,.details,.source,.source a { display: flex; align-items: center; }
+  .island button { border-radius: 20px; transition: background .2s, transform .2s; }
+  .island button:hover { background: #ffffff18; }
+  .island button:active { transform: scale(.95); }
+  .controls { gap: 1px; }
+  .details { flex: 1; gap: 10px; min-width: 0; padding-right: 4px; text-align: left; }
+  .details :global(svg) { flex: none; color: #ababaa; transition: rotate .3s; }
+  .expanded .details :global(svg) { rotate: 180deg; }
+  .art { width: 40px; height: 40px; border-radius: 50%; flex: none; object-fit: cover; background: #343431; }
+  .info { flex: 1; min-width: 0; line-height: 18px; }
+  .info > *,.source span { display: block; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+  .info strong { font-size: 14px; font-weight: 550; letter-spacing: -.02em; }
+  .info small { font-size: 12px; color: #c2c2bd; }
+  .controls button:not(.details) { width: 37px; height: 40px; flex: none; display: grid; place-content: center; }
+  .controls .dismiss { color: #c2c2bd; }
+  .island:is([data-status=playing],[data-status=loading]) .toggle :global(svg:first-child),
+  .island:not([data-status=playing],[data-status=loading]) .toggle :global(svg:last-child) { display: none; }
+  .meter { display: flex; gap: 2px; align-items: center; height: 20px; margin: 0 7px; }
+  .meter i { width: 2px; height: 4px; border-radius: 2px; background: #ff824d; }
+  [data-status=playing] .meter i { animation: wave .48s ease-in-out alternate infinite; }
+  [data-status=playing] .meter i:nth-child(2) { animation-delay: -.28s; }
+  [data-status=playing] .meter i:nth-child(3) { animation-delay: -.15s; }
+  [data-status=playing] .meter i:nth-child(4) { animation-delay: -.38s; }
+  [data-status=playing] .meter i:nth-child(5) { animation-delay: -.09s; }
+  @keyframes wave { to { transform: scaleY(4); } }
+  .progress { height: 2px; background: #ff824d; position: absolute; top: 53px; left: 30px; right: 30px; transform: scaleX(var(--played,0)); transform-origin: left; transition: transform .7s linear; }
+  [data-status=loading] .progress { transition: none; }
+  #song-details { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .34s, opacity .25s, visibility .34s; }
+  .expanded #song-details { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+  .panel { min-height: 0; overflow: hidden; }
+  @media(max-height: 320px) {
+    .island { bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .panel { max-height: calc(100dvh - 80px - env(safe-area-inset-bottom)); overflow-y: auto; }
+  }
+  .source { gap: 8px; justify-content: space-between; margin: 11px 4px 8px 10px; font-size: 12px; }
+  .source .full-track { margin-left: auto; flex: none; }
+  .source a:not([hidden]) { gap: 4px; min-width: 0; color: #ddd; }
+  .source a:hover { color: #ff9465; }
+  .source :global(svg) { flex: none; }
+  .demo { flex: none; padding: 3px 10px; background: #ffffff12; }
+  .spotify { aspect-ratio: 392/152; position: relative; }
+  .spotify :global(iframe) { display: block; position: absolute; inset: 0; border: none; border-radius: 16px; transform-origin: top left; transform: scale(var(--fit, 1)); }
+  audio:not([hidden]) { display: block; width: 100%; }
+  @media(max-width: 364px) {
+    .meter { display: none; }
+    .controls button:not(.details) { width: 34px; }
+    .details { gap: 6px; }
+  }
+</style>

@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 const projects = defineCollection({
@@ -14,14 +15,14 @@ const projects = defineCollection({
       kind: z.enum(['product', 'writeup', 'client']).default('product'),
       // For write-ups: the id of the product the article is about.
       product: z.string().optional(),
-      // For products: where it runs. Each one is a coloured chip on the home page.
-      platforms: z.array(z.enum(['Web', 'iOS', 'Android', 'Chrome extension', 'Rust', 'Docker'])).optional(),
+      // For products: where it runs.
+      platforms: z.array(z.enum(['Web', 'iOS', 'Android', 'Chrome extension', 'Rust', 'Docker', 'macOS'])).optional(),
       status: z.enum(['Live', 'Open source', 'In development']).optional(),
       // Short name for the article in link lists, e.g. "Product tour".
       label: z.string().optional(),
-      link: z.string().url(),
+      link: z.union([z.url(), z.string().regex(/^\/projects\/[\w-]+\/$/)]),
       // card: also show this link on the home page product card.
-      links: z.array(z.object({ label: z.string(), url: z.string().url(), card: z.boolean().optional() })).optional(),
+      links: z.array(z.object({ label: z.string(), url: z.url(), card: z.boolean().optional() })).optional(),
       page: z.string().optional(),
       ctaLabel: z.string().optional(),
       order: z.number().default(0),
@@ -42,7 +43,7 @@ const writing = defineCollection({
     title: z.string(),
     date: z.string(),
     description: z.string(),
-    link: z.string().url(),
+    link: z.url(),
   }),
 });
 

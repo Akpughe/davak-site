@@ -12,7 +12,10 @@ const items: Item[] = [
   { label: 'About', group: 'Pages', href: '/about' },
   { label: 'Writing', group: 'Pages', href: '/writing' },
   ...articles.map((p) => ({ label: headlineOf(p), group: 'Write-ups', href: p.data.page! })),
-  ...products.map((p) => ({ label: `Open ${p.data.title}`, group: 'Products', href: p.data.link, external: true })),
+  ...products.map((p) => ({ label: `Open ${p.data.title}`, group: 'Products', href: p.data.link, external: !p.data.link.startsWith('/') })),
+  { label: 'Spotify playlists', group: 'Music', href: '/#music' },
+  { label: 'Experience', group: 'Pages', href: '/#experience-heading' },
+  { label: 'GitHub contributions', group: 'Pages', href: '/#github' },
   { label: 'Toggle theme', group: 'Actions', action: 'theme' },
   { label: 'Copy email', group: 'Actions', action: 'copy-email' },
   { label: 'Book a call', group: 'Links', href: 'https://cal.com/david-akpughe-igoy5i/15min', external: true },
@@ -69,7 +72,7 @@ const items: Item[] = [
     };
 
     const open = () => {
-      if (dialog.open) return;
+      if (dialog.open || document.querySelector('dialog[open]')) return;
       input.value = '';
       options.forEach((o) => (o.hidden = false));
       dialog.showModal();
@@ -143,13 +146,19 @@ const items: Item[] = [
     font-size: 17px;
     outline: none;
   }
-  .command-list { max-height: 320px; overflow-y: auto; padding: 6px; list-style: none; }
-  .command-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  .command-list { max-height: min(320px, 55dvh); overflow-y: auto; padding: 6px; list-style: none; }
+  .command-list li:not([hidden]) { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 8px; font-size: 15px; cursor: pointer; }
   .command-list li[aria-selected='true'] { background: var(--card); }
-  .command-group { color: var(--muted); font-size: 12px; }
+  .command-group { white-space: nowrap; color: var(--muted); font-size: 12px; }
   .command-footer { display: flex; gap: 6px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
   .command-footer kbd { margin-left: 6px; font-family: inherit; }
   .command-footer kbd:first-child { margin-left: 0; }
+  @media (max-height: 380px) {
+    .command-menu { margin: auto; max-height: calc(100dvh - 16px); }
+    .command-input { padding-block: 10px; }
+    .command-list { max-height: calc(100dvh - 68px); }
+    .command-footer { display: none; }
+  }
 
   @keyframes menu-in {
     from { opacity: 0; transform: translateY(-6px) scale(0.98); }

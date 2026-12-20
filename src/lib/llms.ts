@@ -38,7 +38,7 @@ export async function llmsText(full: boolean) {
     '',
     ...projects
       .filter((p) => p.data.kind === 'product')
-      .map((p) => `- [${p.data.title}](${p.data.link})${p.data.platforms ? ` (${p.data.platforms.join(', ')})` : ''}: ${p.data.summary ?? plainFirstParagraph(p.body)}`),
+      .map((p) => `- [${p.data.title}](${url(p.data.link)})${p.data.platforms ? ` (${p.data.platforms.join(', ')})` : ''}: ${p.data.summary ?? plainFirstParagraph(p.body)}`),
     '',
     '## Technical write-ups (on this site)',
     '',
@@ -51,7 +51,7 @@ export async function llmsText(full: boolean) {
     '',
     ...projects
       .filter((p) => p.data.kind === 'client')
-      .map((p) => `- [${p.data.title}](${p.data.link})${p.data.platforms ? ` (${p.data.platforms.join(', ')})` : ''}: ${p.data.summary ?? plainFirstParagraph(p.body)}`),
+      .map((p) => `- [${p.data.title}](${url(p.data.link)})${p.data.platforms ? ` (${p.data.platforms.join(', ')})` : ''}: ${p.data.summary ?? plainFirstParagraph(p.body)}`),
     '',
     '## Profiles',
     '',

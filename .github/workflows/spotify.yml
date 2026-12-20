@@ -1,0 +1,36 @@
+name: Refresh Spotify playlists
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run test:playlists
+      - run: npm run sync:playlists
+      - name: Save changed playlists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/data/spotify.json src/data/tracks.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh public Spotify playlists' -- src/data/spotify.json src/data/tracks.json
+          gh auth setup-git
+          git push origin HEAD:"$GITHUB_REF_NAME"

@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Grid from '@lucide/astro/icons/layout-grid';
+import List from '@lucide/astro/icons/list';
+import Filter from '@lucide/astro/icons/list-filter';
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import ProjectArt from './ProjectArt.astro';
+import { articlesFor, slugOf, type Project } from '../lib/projects';
+import upload from '../assets/projects/nuton/upload.webp';
+import quiz from '../assets/projects/nuton/quiz.webp';
+import deck from '../assets/projects/in-the-mix/deck.webp';
+import kovaWeb from '../assets/projects/kova/website.webp';
+import exam from '../assets/projects/examcruise/timed-paper.webp';
+
+interface Props { all: Project[] }
+const { all } = Astro.props;
+const products = all.filter(p => p.data.kind === 'product');
+const shots: Record<string, ImageMetadata[]> = {
+  nuton: [upload, quiz], 'in-the-mix': [deck], kova: [kovaWeb], examcruise: [exam]
+};
+const filters = ['All products', 'Live', 'Web', 'Mobile', 'macOS', 'Open source', 'In development'];
+const keys = (p: Project) => filters.flatMap((f,i) => {
+  const platforms: string[] = p.data.platforms ?? [];
+  const matches = platforms.includes(f) || f === p.data.status
+    || (f === 'Mobile' && platforms.some(x => ['iOS','Android'].includes(x)))
+    || (f === 'Web' && platforms.includes('Chrome extension'));
+  return matches ? [i] : [];
+});
+---
+<section class="products" aria-labelledby="products-heading">
+  <div class="section-bar">
+    <h2 id="products-heading">Selected work</h2>
+    <div class="views">
+      <label data-hint="Filter products">
+        <Filter size={16} />
+        <select aria-label="Filter products">
+          {filters.map((f, i) => <option value={i}>{f}</option>)}
+        </select>
+      </label>
+      <button class="tool-button" aria-label="Grid view" aria-pressed="true" data-view="grid"><Grid /></button>
+      <button class="tool-button" aria-label="List view" aria-pressed="false" data-view="list"><List /></button>
+    </div>
+  </div>
+  <div class="projects" aria-live="polite">
+    {products.map((p,i) => {
+      const data = p.data;
+      const id = slugOf(p);
+      const gallery = [...(shots[id] ?? [])];
+      if (data.cover) gallery.splice(id === 'nuton' || id === 'in-the-mix' ? 1 : 0, 0, data.cover);
+      const articles = articlesFor(p, all);
+      const internal = data.link.startsWith('/');
+      return (
+        <article data-filters={keys(p).join(' ')} data-reveal data-slug={id}>
+          <div class="art">
+            <a href={data.page ? data.page + '/' : data.link} data-hint={'Explore ' + data.title + ' ↗'} aria-label={'Explore ' + data.title}>
+              {gallery.length ? gallery.map((src,j) => (
+                <Image src={src} alt="" widths={[440,760,1080]} sizes="(min-width: 740px) 420px, 80vw"
+                  loading={i < 2 && j === 0 ? 'eager' : 'lazy'} class="screen" hidden={j !== 0} />
+              )) : <><ProjectArt seed={data.title}/><strong>{id === 'cooglr' && <img src="/images/cooglr.png" alt="" width="46" height="46" loading="lazy" />}{data.title}</strong></>}
+            </a>
+            {gallery.length > 1 && (
+              <div class="slides">
+                <button data-step="-1" aria-label={'Previous ' + data.title + ' screen'}><ChevronLeft size={17} /></button>
+                <span aria-live="polite">1 / {gallery.length}</span>
+                <button data-step="1" aria-label={'Next ' + data.title + ' screen'}><ChevronRight size={17} /></button>
+              </div>
+            )}
+          </div>
+          <div class="caption">
+            <h3><a href={data.link} target={internal ? undefined : '_blank'} rel="noopener">{data.title} <ArrowUpRight size={17}/></a></h3>
+            <span>{data.status}</span>
+          </div>
+          <p>{data.summary}</p>
+          <div class="resources">
+            <span>{data.platforms?.join(' · ')} · {data.date}</span>
+            {articles.map(a => <a href={a.data.page + '/'}>{a.data.label ?? (a === p ? 'How it works' : a.data.title)}</a>)}
+            {data.links?.filter(l => l.card).map(l => <a href={l.url} target="_blank" rel="noopener">{l.label} <ArrowUpRight size={12}/></a>)}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const projects = document.querySelector<HTMLElement>('.projects');
+    if (!projects) return;
+    const filter = document.querySelector<HTMLSelectElement>('.views select')!;
+    filter.onchange = () => {
+      projects.querySelectorAll<HTMLElement>('article').forEach(card => {
+        card.hidden = filter.value !== '0' && !card.dataset.filters!.split(' ').includes(filter.value);
+      });
+    };
+    filter.dispatchEvent(new Event('change'));
+    const views = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+    views.forEach(button => button.onclick = () => {
+      projects.classList.toggle('list', button.dataset.view === 'list');
+      views.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    });
+    projects.querySelectorAll<HTMLElement>('.slides').forEach(controls => {
+      const screens = controls.parentElement!.querySelectorAll<HTMLImageElement>('.screen');
+      let index = 0;
+      controls.querySelectorAll('button').forEach(button => button.onclick = () => {
+        screens[index].hidden = true;
+        index = (index + Number(button.dataset.step) + screens.length) % screens.length;
+        screens[index].hidden = false;
+        controls.querySelector('span')!.textContent = (index + 1) + ' / ' + screens.length;
+      });
+    });
+  });
+</script>
+
+<style>
+  .views, label, .caption, h3 a, .resources, .resources a, .slides, .slides button { display: flex; align-items: center; }
+  .views { gap: 3px; }
+  label { gap: 7px; color: var(--secondary); border-right: 1px solid var(--border); margin-right: 9px; padding-right: 15px; }
+  select { appearance: none; background: transparent; color: inherit; cursor: pointer; font: 450 13px/1.6 var(--sans); border: 0; field-sizing: content; }
+  .views button[aria-pressed=true] { background: var(--raised); color: var(--foreground); }
+  .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 24px; }
+  article { min-width: 0; }
+  .art { position: relative; overflow: hidden; isolation: isolate; border-radius: 20px; background: var(--art, #e4e5df); aspect-ratio: 1.54; }
+  .art a { display: grid; place-items: center; width: 100%; height: 100%; }
+  [data-slug=nuton] { --art: #8dbde9 url(/images/meadow.webp) 50% 50% / cover; }
+  [data-slug=in-the-mix] { --art: linear-gradient(135deg,#ffb875 0%,#ff6934 55%,#e3491a 100%); }
+  [data-slug=nuton-for-schools] { --art: linear-gradient(140deg,#b9c5ef,#8999ce); }
+  [data-slug=examcruise] { --art: linear-gradient(155deg,#fee49c,#e9b455); }
+  [data-slug=kova] { --art: #edf2f8; }
+  [data-slug=ultramem] { --art: #2f4239; }
+  [data-slug=cooglr] { --art: #ded6f1; }
+  .art strong { display: flex; align-items: center; gap: 12px; color: #191916; font-size: 38px; line-height: 1; letter-spacing: -.07em; z-index: 1; padding: 14px; background: var(--art); }
+  .art .screen { display: block; width: 79%; max-height: 84%; object-fit: contain; height: auto; box-shadow: 0 12px 25px -4px #0003, 0 2px 4px #0001; border-radius: 10px; transition: transform .5s cubic-bezier(.2,.7,.2,1); animation: arrive .32s ease-out; }
+  .art .screen[hidden] { display: none; }
+  [data-slug=in-the-mix] .screen:first-child { width: 81%; border-radius: 2.4% / 4%; }
+  [data-slug=kova] .screen:first-child, [data-slug=hemmi] .screen:first-child { width: 100%; height: 100%; max-height: 100%; box-shadow: none; object-fit: cover; }
+  [data-slug=nuton] .screen { width: 73%; }
+  .art a:hover .screen { transform: scale(1.045); }
+  .slides { position: absolute; bottom: 12px; right: 12px; background: #1b1b1aeb; color: white; font-size: 11px; font-variant-numeric: tabular-nums; border-radius: 25px; transition: opacity .2s; }
+  .slides button { justify-content: center; color: inherit; border-radius: 50%; width: 34px; height: 34px; }
+  .slides button:hover { background: #ffffff25; }
+  @media(hover:hover) { .art:not(:hover,:focus-within) .slides { opacity: 0; } }
+  .caption { justify-content: space-between; margin-top: 16px; }
+  h3 { font-weight: 570; font-size: 19px; letter-spacing: -.04em; }
+  h3 a { gap: 4px; }
+  h3 :global(svg) { transition: transform .2s; }
+  h3 a:hover :global(svg) { transform: translate(2px,-2px); }
+  .caption span { font-size: 12px; color: var(--muted); }
+  p { margin-top: 6px; font-size: 14px; color: var(--secondary); line-height: 1.6; max-width: 53ch; }
+  .resources { margin-top: 12px; gap: 6px 14px; flex-wrap: wrap; }
+  .resources span { font-size: 12px; color: var(--muted); }
+  .resources a { gap: 2px; font-size: 13px; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
+  .resources a:hover { text-decoration-color: currentColor; }
+  .projects.list { grid-template-columns: 1fr; gap: 0; }
+  .list article:not([hidden]) { display: grid; grid-template-columns: 160px 1fr; column-gap: 24px; padding: 22px 0; border-top: 1px solid var(--border); }
+  .list .art { grid-row: span 3; border-radius: 10px; }
+  .list .caption { margin: 0; }
+  .list .slides { display: none; }
+  .list p { max-width: 76ch; }
+  .list strong { font-size: 20px; gap: 6px; }
+  .list strong img { width: 24px; height: 24px; }
+  @media(max-width:740px) {
+    .projects { grid-template-columns: minmax(0,1fr); gap: 36px; }
+    .list article:not([hidden]) { display: block; }
+    .list .art { display: none; }
+    .art { border-radius: 14px; }
+    label { margin-right: 2px; padding-right: 7px; }
+    .views { gap: 0; }
+    .views :global(svg) { flex-shrink: 0; }
+    select { font-size: 12px; max-width: 98px; }
+  }
+  @media(max-width:460px) {
+    label { position: relative; }
+    select { width: 32px; height: 30px; opacity: 0; }
+    label :global(svg) { position: absolute; left: 8px; pointer-events: none; }
+    label:has(select:focus-visible) { outline: 2px solid var(--accent); }
+    label:has(option:not(:first-child):checked) { color: var(--accent); }
+  }
+</style>

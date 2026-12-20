@@ -1,7 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import CommandMenu from '../components/CommandMenu.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
+import Header from '../components/Header.astro';
+import '@fontsource-variable/geist';
 
 import { SITE_URL, profile } from '../lib/site';
 
@@ -63,7 +63,7 @@ const structuredData = {
       alumniOf: completedEducation.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school })),
       hasCredential: completedEducation.map((e) => ({ '@type': 'EducationalOccupationalCredential', name: e.degree })),
       knowsAbout: profile.knowsAbout,
-      sameAs: [profile.links.linkedin, profile.links.github, profile.links.substack, profile.links.substackBlog],
+      sameAs: [profile.links.linkedin, profile.links.github, profile.links.substack, profile.links.substackBlog, profile.links.spotify],
     },
     {
       '@type': 'ImageObject',
@@ -205,11 +205,8 @@ const structuredData = {
     <ClientRouter />
   </head>
   <body>
-    <main>
-      <div class="site-tools">
-        <CommandMenu />
-        <ThemeToggle />
-      </div>
+    <Header />
+    <main id="content" class:list={{ home: pagePath === '/' }}>
       <slot />
     </main>
   </body>

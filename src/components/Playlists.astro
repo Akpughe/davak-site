@@ -1,0 +1,222 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Calendar from '@lucide/astro/icons/calendar-days';
+import X from '@lucide/astro/icons/x';
+import saved from '../data/spotify.json';
+import { profile } from '../lib/site';
+---
+<section id="music" data-reveal aria-labelledby="music-title">
+  <div class="section-bar">
+    <h2 id="music-title">My playlists</h2>
+    <div class="switch" role="group" aria-label="Browse playlists">
+      <button aria-pressed="true" aria-controls="recent">Recent</button>
+      <button aria-pressed="false" aria-controls="monthly"><Calendar size={15}/> Monthly</button>
+    </div>
+    <a href={profile.links.spotify + '/playlists'} target="_blank" rel="noopener">All on Spotify <ArrowUpRight size={16}/></a>
+  </div>
+  <div class="records" id="recent">
+    {saved.slice(0,5).map(({title, id, cover}) => (
+      <a class="record" href={'https://open.spotify.com/playlist/' + id} data-playlist={id} data-hint="Listen on Spotify">
+        <img loading="lazy" width="300" height="300" src={cover} alt="" />
+        <span><span class="title">{title}</span> <ArrowUpRight size={14}/></span>
+      </a>
+    ))}
+  </div>
+  <div id="monthly" hidden>
+    <div class="year-bar">
+      <div class="years" role="group" aria-label="Playlist year"></div>
+      <small aria-live="polite"></small>
+    </div>
+    <div class="months"></div>
+  </div>
+  <dialog aria-label="Spotify playlist">
+    <div class="player-head">
+      <a target="_blank" rel="noopener">Open in Spotify <ArrowUpRight size={16}/></a>
+      <button type="button" class="tool-button" aria-label="Close playlist"><X /></button>
+    </div>
+    <div class="embed"></div>
+  </dialog>
+</section>
+
+<script>
+  import saved from '../data/spotify.json';
+  import { groupByYear, mergePlaylists, months } from '../lib/playlists.mjs';
+
+  document.addEventListener('astro:page-load', () => {
+    const music = document.querySelector<HTMLElement>('#music');
+    if (!music) return;
+    const dialog = music.querySelector('dialog')!;
+    const embed = dialog.querySelector('.embed')!;
+    const recent = music.querySelector<HTMLElement>('#recent')!;
+    const archive = music.querySelector<HTMLElement>('#monthly')!;
+    const switches = music.querySelectorAll<HTMLButtonElement>('.switch button');
+    const years = archive.querySelector<HTMLElement>('.years')!;
+    const grid = archive.querySelector<HTMLElement>('.months')!;
+    let collection = saved;
+    let selected: number | undefined;
+
+    function displayYear() {
+      const groups = groupByYear(collection);
+      const current = groups.find(g => g.year === selected) ?? groups[0];
+      if (!current) return;
+      years.replaceChildren(...groups.map(({year}) => {
+        const button = document.createElement('button');
+        button.textContent = String(year);
+        button.setAttribute('aria-pressed', String(current.year === year));
+        button.onclick = () => {
+          selected = year;
+          displayYear();
+          years.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll: true});
+        };
+        return button;
+      }));
+      const count = current.entries.reduce((sum, [, items]) => sum + items.length, 0);
+      archive.querySelector('small')!.textContent = count + (count === 1 ? ' playlist' : ' playlists');
+      grid.replaceChildren(...current.entries.map(([month, items]) => {
+        const block = document.createElement('div');
+        block.className = 'month';
+        const label = document.createElement('h3');
+        label.textContent = months[month];
+        block.append(label);
+        for (const item of items) {
+          const link = document.createElement('a');
+          link.href = 'https://open.spotify.com/playlist/' + item.id;
+          link.dataset.playlist = item.id;
+          link.dataset.hint = 'Listen on Spotify';
+          const img = new Image(54,54);
+          img.alt = '';
+          img.src = item.cover;
+          img.loading = 'lazy';
+          const title = document.createElement('span');
+          title.textContent = item.title;
+          link.append(img, title);
+          block.append(link);
+        }
+        return block;
+      }));
+    }
+
+    function showView(view: string) {
+      switches.forEach(button => {
+        button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === view));
+      });
+      recent.hidden = view === 'monthly';
+      archive.hidden = !recent.hidden;
+      if (!archive.hidden) displayYear();
+    }
+    switches.forEach(button => {
+      button.onclick = () => showView(button.getAttribute('aria-controls')!);
+    });
+    if (new URLSearchParams(location.search).get('playlists') === 'monthly') showView('monthly');
+
+    async function refresh() {
+      if (document.hidden || !music?.isConnected) return;
+      try {
+        const response = await fetch('/api/playlists', {signal: AbortSignal.timeout(7000)});
+        if (!response.ok) return;
+        const latest: typeof saved = await response.json();
+        const next = mergePlaylists(latest, saved);
+        if (JSON.stringify(next) === JSON.stringify(collection)) return;
+        collection = next;
+        recent.querySelectorAll<HTMLAnchorElement>('.record').forEach((link, i) => {
+          const {id, title, cover} = collection[i];
+          link.href = 'https://open.spotify.com/playlist/' + id;
+          link.dataset.playlist = id;
+          link.querySelector('.title')!.textContent = title;
+          link.querySelector('img')!.src = cover;
+        });
+        if (!archive.hidden) displayYear();
+      } catch { /* Keep the last usable collection when Spotify is unavailable. */ }
+    }
+
+    refresh();
+    const timer = window.setInterval(refresh, 300_000);
+    document.addEventListener('visibilitychange', refresh);
+    document.addEventListener('astro:before-swap', () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    }, { once: true });
+
+    dialog.querySelector('button')!.onclick = () => dialog.close();
+    dialog.onclose = () => embed.replaceChildren();
+    dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+    music.onclick = e => {
+      const link = (e.target as Element).closest<HTMLAnchorElement>('[data-playlist]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      document.dispatchEvent(new Event('playlist:open'));
+      const iframe = document.createElement('iframe');
+      iframe.title = link.innerText + ' on Spotify';
+      iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      iframe.src = 'https://open.spotify.com/embed/playlist/' + link.dataset.playlist;
+      dialog.querySelector('a')!.href = link.href;
+      embed.replaceChildren(iframe);
+      dialog.showModal();
+    };
+  });
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  .section-bar { gap: 18px; }
+  .section-bar > a { margin-left: auto; }
+  .switch,.switch button,.years,.year-bar { display: flex; align-items: center; }
+  .switch { padding: 3px; background: var(--raised); border-radius: 30px; }
+  .switch button { gap: 6px; font-size: 13px; font-weight: 500; padding: 4px 14px; border-radius: 24px; color: var(--secondary); }
+  .switch button[aria-pressed=true] { background: var(--background); color: var(--foreground); box-shadow: 0 1px 4px #0002; }
+  .year-bar { justify-content: space-between; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .years { gap: 26px; overflow-x: auto; }
+  .years :global(button) { flex: none; padding: 9px 1px; color: var(--muted); font-size: 15px; border-bottom: 2px solid transparent; }
+  .years :global(button:hover) { color: var(--foreground); }
+  .years :global(button[aria-pressed=true]) { font-weight: 600; border-bottom-color: var(--accent); color: var(--foreground); }
+  .year-bar small { flex: none; margin-left: 14px; }
+  .months { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px; }
+  .months :global(.month) { position: relative; animation: arrive .28s ease-out; }
+  .months :global(h3) { position: absolute; left: 68px; top: 4px; font-size: 16px; font-weight: 550; letter-spacing: -.03em; pointer-events: none; }
+  .months :global(a) { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
+  .months :global(a + a) { margin-top: 12px; }
+  .months :global(a:first-of-type span) { padding-top: 23px; }
+  .months :global(a:hover) { color: var(--foreground); }
+  .months :global(img) { border-radius: 7px; flex: none; transition: transform .25s; box-shadow: 0 2px 6px #0001; }
+  .months :global(a:hover img) { transform: rotate(-5deg) scale(1.07); }
+  .months :global(span) { overflow-wrap: anywhere; line-height: 1.4; }
+  @media(max-width: 920px) { .months { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  @media(max-width: 680px) {
+    .section-bar { display: grid; grid-template-columns: 1fr auto; gap: 16px; }
+    .switch { grid-column: 1/-1; grid-row: 2; justify-self: start; }
+    .section-bar > a { grid-column: 2; grid-row: 1; }
+    .months { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 12px; }
+    .months :global(h3) { font-size: 14px; left: 55px; top: 0; }
+    .months :global(img) { width: 46px; height: 46px; }
+    .months :global(a) { gap: 9px; font-size: 12px; }
+    .year-bar small { display: none; }
+    .years { width: 100%; justify-content: space-between; }
+  }
+  @media(max-width: 365px) {
+    .months :global(h3) { font-size: 13px; left: 47px; }
+    .months :global(img) { width: 38px; height: 38px; }
+    .months :global(a) { min-height: 46px; }
+  }
+  .records { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .record { display: grid; gap: 12px; font-size: 14px; font-weight: 500; }
+  .record img { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 12px #0002; transition: transform .35s; }
+  .record:hover img { transform: translateY(-6px) rotate(-3deg); }
+  .record span,.player-head a { display: flex; align-items: center; gap: 5px; }
+  dialog { width: min(490px, 92vw); margin: auto; padding: 0; border: none; border-radius: 22px; background: var(--background); color: var(--foreground); }
+  dialog::backdrop { background: #10100fc4; backdrop-filter: blur(12px); }
+  dialog[open] { animation: arrive .28s ease-out; }
+  .player-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; padding: 10px 13px 10px 20px; }
+  .embed { padding: 0 12px 12px; }
+  .embed :global(iframe) { display: block; width: 100%; height: min(480px, 68dvh); border: 0; border-radius: 12px; }
+  @media(max-width: 490px) {
+    dialog { width: 96vw; max-width: 96vw; }
+    .embed { padding: 0 4px 4px; }
+    .embed :global(iframe) { height: min(352px, 72dvh); }
+  }
+  @media(max-height: 360px) {
+    dialog { max-height: calc(100dvh - 16px); }
+    .player-head { padding-block: 5px; }
+    .embed :global(iframe) { height: calc(100dvh - 74px); }
+  }
+  @media(max-width: 680px) { .records { display: flex; overflow-x: auto; padding: 12px 4px; scroll-snap-type: x mandatory; } .record { flex: none; width: 40%; scroll-snap-align: start; } }
+</style>

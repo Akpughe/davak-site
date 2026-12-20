@@ -33,7 +33,8 @@ const minutes = readingMinutes(project.body);
 const { published, updated } = project.data;
 const lastDate = updated ?? published;
 const toc = headings.filter((h) => h.depth === 2);
-const productLinks = [
+const preview = project.data.link.startsWith('/');
+const productLinks = preview ? [] : [
   { label: project.data.ctaLabel ?? `Open ${hostOf(project.data.link)}`, url: project.data.link },
   ...(project.data.links ?? []),
 ];
@@ -54,11 +55,11 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day:
   minutes={minutes}
   about={{
     name: product.data.title,
-    url: product.data.link,
+    url: new URL(product.data.link, Astro.site).href,
     description: product.data.summary ?? descriptionOf(product),
     isNuton: slugOf(product) === 'nuton',
-    category: product.data.category === 'Mobile' ? 'FinanceApplication' : product.data.category === 'Open Source' ? 'DeveloperApplication' : 'EducationalApplication',
-    os: product.data.category === 'Mobile' ? 'iOS, Android' : product.data.category === 'Open Source' ? 'Linux, macOS, Docker' : 'Web',
+    category: slug === 'in-the-mix' ? 'MultimediaApplication' : product.data.category === 'Mobile' ? 'FinanceApplication' : product.data.category === 'Open Source' ? 'DeveloperApplication' : 'EducationalApplication',
+    os: product.data.platforms?.includes('macOS') ? 'macOS' : product.data.category === 'Mobile' ? 'iOS, Android' : product.data.category === 'Open Source' ? 'Linux, macOS, Docker' : 'Web',
   }}
   breadcrumbs={[
     { name: 'David Akpughe', path: '/' },
@@ -78,7 +79,13 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day:
       {lastDate && <> · {updated ? 'Updated' : 'Published'} <time datetime={lastDate}>{formatDate(lastDate)}</time></>}
     </p>
 
-    <aside class="product-panel" aria-label={`About ${product.data.title}`}>
+    {preview ? (
+      <div class="sample">
+        <p>In development · macOS</p>
+        <audio controls preload="metadata" aria-label="Mango Shade into After Hours" src="/audio/in-the-mix.mp3"></audio>
+        <p>Mango Shade into After Hours · 47 seconds</p>
+      </div>
+    ) : <aside class="product-panel" aria-label={`About ${product.data.title}`}>
       {panelCover && (
         <a href={project.data.link} target="_blank" rel="noopener" class="product-panel-image" tabindex="-1">
           <Image src={panelCover} alt={(project.data.cover ? project.data.coverAlt : product.data.coverAlt) ?? product.data.title} widths={[240, 480]} sizes="160px" loading="eager" />
@@ -93,7 +100,7 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day:
           {productLinks.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
         </p>
       </div>
-    </aside>
+    </aside>}
 
     {toc.length > 2 && (
       <nav class="toc" aria-label="Contents">
@@ -108,14 +115,14 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day:
       <Content />
     </div>
 
-    <aside class="product-panel product-panel-end" aria-label={`Try ${product.data.title}`}>
+    {!preview && <aside class="product-panel product-panel-end" aria-label={`Try ${product.data.title}`}>
       <div>
         <p class="product-panel-eyebrow">Try it</p>
         <p class="product-panel-links">
           {productLinks.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
         </p>
       </div>
-    </aside>
+    </aside>}
 
     <section class="related" aria-labelledby="related-heading">
       <h2 id="related-heading">More write-ups</h2>
@@ -133,3 +140,8 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day:
 
   <footer class="footer">© {new Date().getFullYear()} David Akpughe</footer>
 </Layout>
+
+<style>
+  .sample { margin-top: 28px; font-size: 14px; color: var(--muted); }
+  .sample audio { display: block; margin: 10px 0; width: min(420px, 100%); }
+</style>

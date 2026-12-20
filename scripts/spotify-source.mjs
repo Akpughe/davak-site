@@ -1,13 +1,15 @@
 import { parse } from 'node-html-parser';
 import { spotifyProfile, mergePlaylists, playlistDate } from '../src/lib/playlists.mjs';
 
+const coverURL = /^https:\/\/(?:(?:i|mosaic)\.scdn\.co|(?:pickasso|image-cdn-[a-z]+)\.spotifycdn\.com)\//;
+
 export function publicPlaylists(html) {
   const results = new Map();
   for (const link of parse(html).querySelectorAll('a[href^="/playlist/"]')) {
     const id = link.getAttribute('href').split('/')[2];
     const title = link.querySelector('span')?.text.trim();
     const cover = link.querySelector('img')?.getAttribute('src')?.replace('mosaic.scdn.co/60/', 'mosaic.scdn.co/300/');
-    if (/^[a-zA-Z0-9]{22}$/.test(id) && title && /^https:\/\/(i|mosaic)\.scdn\.co\//.test(cover)) {
+    if (/^[a-zA-Z0-9]{22}$/.test(id) && title && coverURL.test(cover)) {
       results.set(id, { id, title, cover });
     }
   }
@@ -26,22 +28,20 @@ async function playlistCover(id) {
   const response = await fetch(url, {signal: AbortSignal.timeout(8000)});
   if (!response.ok) throw new Error('Spotify embed returned ' + response.status);
   const {thumbnail_url} = await response.json();
-  if (!/^https:\/\/(i|mosaic)\.scdn\.co\//.test(thumbnail_url)) throw new Error('Missing playlist cover');
+  if (!coverURL.test(thumbnail_url)) throw new Error('Missing playlist cover');
   return thumbnail_url;
 }
 
 export async function makeSnapshot(recent, cards, saved, getCover = playlistCover) {
   const catalog = new Map(cards.filter(p => /^[a-zA-Z0-9]{22}$/.test(p.id) && p.title).map(p => [p.id, p]));
-  const oldMonths = saved.filter(p => playlistDate(p.title));
   // Never replace the archive with a loading screen or just the first page.
-  const overlap = oldMonths.filter(p => catalog.has(p.id)).length;
-  if (!catalog.size || overlap < oldMonths.length * 0.9 || recent.some(p => !catalog.has(p.id))) {
+  const overlap = saved.filter(p => catalog.has(p.id)).length;
+  if (!catalog.size || overlap < saved.length * 0.9 || recent.some(p => !catalog.has(p.id))) {
     throw new Error('Incomplete public Spotify catalog. Keeping the previous archive.');
   }
   const covers = new Map([...saved, ...recent].map(p => [p.id, p.cover]));
   const archive = [];
   for (const {id, title} of catalog.values()) {
-    if (!playlistDate(title)) continue;
     archive.push({id, title, cover: covers.get(id) || await getCover(id)});
   }
   return mergePlaylists(recent, archive);

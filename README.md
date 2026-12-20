@@ -21,6 +21,8 @@ The initial data lives in `src/data/github.json`. Run `npm run sync:github` to r
 
 ## Spotify playlists
 
+Press ⌘K or Ctrl+K on any page and enter a Spotify playlist title, month and year, or choose the headphones to browse all public playlists. Press Enter to start a mix in the floating Spotify player. The track list expands without interrupting playback. Spotify may require a tap or limit playback to previews.
+
 The Music section shows recent public playlists. Link directly to the year picker with `/?playlists=monthly#music`. Titles beginning with a month and year, including `NOV'26`, `AUG 25` and `Jan23`, appear automatically. Multiple mixes for the same month remain separate.
 
 - The page checks `/api/playlists` on load, when the tab becomes visible and every five minutes while visible. This Vercel function also runs in Astro development. It reads the public profile without account credentials and caches the latest cards for five minutes.

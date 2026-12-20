@@ -1,5 +1,6 @@
 ---
 import Cursor from './Cursor.astro';
+import PlaylistPlayer from './PlaylistPlayer.astro';
 import CommandMenu from './CommandMenu.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import AudioLines from '@lucide/astro/icons/audio-lines';
@@ -40,6 +41,7 @@ const links = [
     </div>
   </div>
 </header>
+<PlaylistPlayer />
 <Cursor />
 <div class="cursor-label" aria-hidden="true"></div>
 

@@ -35,7 +35,7 @@ const saved = JSON.parse(await readFile(file, 'utf8'));
 const recent = await recentPlaylists();
 const next = await makeSnapshot(recent, await allCards(), saved);
 await writeFile(file, JSON.stringify(next, null, 2) + '\n');
-console.log('Saved ' + next.length + ' recent and monthly playlists.');
+console.log('Saved ' + next.length + ' public playlists.');
 
 const tracksFile = new URL('../src/data/tracks.json', import.meta.url);
 const picks = await trackSelection(next, JSON.parse(await readFile(tracksFile, 'utf8')));

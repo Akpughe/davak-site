@@ -5,7 +5,6 @@ import X from '@lucide/astro/icons/x';
 import Grid from '@lucide/astro/icons/layout-grid';
 import Pen from '@lucide/astro/icons/square-pen';
 import Headphones from '@lucide/astro/icons/headphones';
-import Zap from '@lucide/astro/icons/zap';
 import House from '@lucide/astro/icons/house';
 import Contact from '@lucide/astro/icons/contact-round';
 import Briefcase from '@lucide/astro/icons/briefcase-business';
@@ -21,16 +20,18 @@ import App from '@lucide/astro/icons/app-window-mac';
 import Disc from '@lucide/astro/icons/disc-3';
 import External from '@lucide/astro/icons/arrow-up-right';
 import Return from '@lucide/astro/icons/corner-down-left';
-import Browse from '@lucide/astro/icons/list-filter';
+import Folder from '@lucide/astro/icons/folder';
+import Layers from '@lucide/astro/icons/layers';
+import Play from '@lucide/astro/icons/play';
 import { articlesOf, getProjects, headlineOf, readingMinutes } from '../lib/projects';
 import { profile } from '../lib/site';
 
 const all = await getProjects();
 const filters = [
   { name: 'Products', icon: Grid },
-  { name: 'Writing', icon: Pen },
+  { name: 'Writing', icon: Folder },
+  { name: 'Actions', icon: Layers },
   { name: 'Music', icon: Headphones },
-  { name: 'Actions', icon: Zap },
 ];
 type Item = {
   label: string; group: string; icon: typeof Search; detail: string;
@@ -74,23 +75,34 @@ const items: Item[] = [
 </button>
 
 <dialog class="command-menu" aria-label="Spotlight Search">
-  <div class="search-bar">
-    <Search class="lens" size={30} stroke-width={1.8}/>
-    <button class="scope" type="button" aria-label="Remove search filter" hidden><span></span><X size={14}/></button>
-    <div class="query">
-      <span class="completion" aria-hidden="true"><span></span><span></span></span>
-      <input class="command-input" type="text" placeholder="Spotlight Search" aria-label="Search commands"
-        role="combobox" aria-controls="command-results" aria-expanded="false" aria-autocomplete="both"
-        autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go" autofocus />
+  <div class="launcher">
+    <div class="search-bar">
+      <Search class="lens" size={28} stroke-width={1.9}/>
+      <div class="query">
+        <span class="completion" aria-hidden="true"><span></span><span></span></span>
+        <input class="command-input" type="text" placeholder="Spotlight Search" aria-label="Search commands"
+          role="combobox" aria-controls="command-results" aria-expanded="false" aria-autocomplete="both"
+          autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go" autofocus />
+      </div>
+      <span class="key-hint" aria-hidden="true" hidden><kbd>⌘</kbd><kbd></kbd></span>
+      <button class="clear" type="button" aria-label="Clear search" hidden><X size={14} stroke-width={3}/></button>
     </div>
     <div class="shortcuts">
-      {filters.map(({name, icon: Icon}) => (
-        <button type="button" data-group={name} aria-label={'Search ' + name.toLowerCase()} title={name}><Icon size={19}/></button>
+      {filters.map(({name, icon: Icon}, i) => (
+        <button type="button" data-group={name} aria-label={'Search ' + name.toLowerCase()}
+          aria-pressed="false" aria-keyshortcuts={'Meta+' + (i + 1)} title={name}>
+          <Icon size={26} stroke-width={1.8}/>
+        </button>
       ))}
-      <button type="button" data-group="" aria-label="Browse all commands" title="Browse all commands"><Browse size={20}/></button>
     </div>
-    <button class="clear" type="button" aria-label="Clear search" hidden><X size={14} stroke-width={3}/></button>
   </div>
+  <template id="playlist-option">
+    <li role="option" aria-selected="false" data-group="Music">
+      <img class="cover" alt="" width="32" height="32" loading="lazy" />
+      <span class="title"></span>
+      <Play class="play" size={14} fill="currentColor" aria-hidden="true"/>
+    </li>
+  </template>
   <div class="results" hidden>
     <div class="matches">
       <div class="section-label"></div>
@@ -129,6 +141,7 @@ const items: Item[] = [
 <style>
   .command-trigger kbd { font: 12px var(--sans); }
   .command-menu {
+    --diameter: 66px;
     --glass: rgb(249 249 251 / .88);
     --line: #1515261a;
     --tint: #0667d9;
@@ -136,17 +149,14 @@ const items: Item[] = [
     position: fixed;
     inset: min(21dvh, max(16px, 50dvh - 220px)) 0 auto;
     margin: 0 auto;
-    width: min(670px, 100vw - 32px);
+    width: min(712px, 100vw - 32px);
     max-width: none;
     max-height: none;
     padding: 0;
-    overflow: hidden;
-    border: 1px solid #ffffff90;
-    border-radius: 24px;
+    overflow: visible;
+    background: transparent;
+    border: none;
     color: #19191d;
-    background: var(--glass);
-    backdrop-filter: blur(36px) saturate(170%);
-    box-shadow: 0 0 0 1px #11121b25, 0 2px 5px #10121b18, 0 24px 64px -8px #11131a45;
     font-family: -apple-system, BlinkMacSystemFont, var(--sans);
     letter-spacing: -.015em;
   }
@@ -156,17 +166,28 @@ const items: Item[] = [
     --tint: #63b0ff;
     --selection: #0864ce;
     color: #f6f6f8;
-    border-color: #ffffff35;
-    box-shadow: 0 0 0 1px #0007, 0 20px 72px #0008;
+    --rim: #ffffff35;
   }
   [hidden] { display: none !important; }
   .command-menu[open] { animation: appear .18s cubic-bezier(.2,.8,.3,1); }
   .command-menu::backdrop { background: #14172324; }
   :global(body:has(.command-menu[open]) main) { filter: blur(6px); }
   .command-menu :focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
-  .search-bar,.shortcuts,.scope,.command-list li,.go { display: flex; align-items: center; }
-  .search-bar { height: 72px; padding: 0 20px; gap: 14px; }
-  .search-bar :global(.lens) { flex: none; opacity: .57; }
+  .launcher,.search-bar,.shortcuts,.key-hint,.command-list li,.go { display: flex; align-items: center; }
+  .launcher,.shortcuts { gap: 10px; }
+  .search-bar,.shortcuts button {
+    height: var(--diameter);
+    border-radius: 99px;
+    border: 1px solid #171717a8;
+    color: #fff;
+    background: rgb(64 64 66 / .84);
+    backdrop-filter: blur(28px) saturate(145%);
+    box-shadow: inset 0 0 0 1px #ffffff57, inset 0 1px 5px #ffffff0d, 0 3px 12px #10111130;
+  }
+  .search-bar { flex: 1; min-width: 0; padding: 0 21px; gap: 14px; }
+  .search-bar :global(.lens) { flex: none; opacity: .78; }
+  .key-hint { gap: 4px; }
+  .key-hint kbd { display: grid; place-items: center; height: 21px; min-width: 21px; border-radius: 6px; font: 600 13px/1 var(--sans); color: #fffd; background: #ffffff21; }
   .query { display: grid; flex: 1; min-width: 0; }
   .command-input,.completion {
     grid-area: 1 / 1;
@@ -182,18 +203,30 @@ const items: Item[] = [
     color: inherit;
     border: 0;
     outline: none;
-    caret-color: var(--tint);
+    caret-color: white;
   }
-  .command-input::placeholder { color: currentColor; opacity: .46; }
-  .shortcuts { gap: 6px; }
+  .command-input::placeholder { color: #ffffffbf; opacity: 1; }
   .shortcuts button,.clear,.tile { display: grid; place-items: center; flex: none; }
-  .shortcuts button { width: 35px; height: 35px; border-radius: 11px; opacity: .66; transition: background .15s, color .15s; }
-  .shortcuts button:hover,.shortcuts button:focus-visible,.scope { background: var(--line); opacity: 1; color: var(--tint); }
-  .shortcuts button:last-child { display: none; }
-  .clear { width: 22px; height: 22px; background: #83838a; color: white; border-radius: 50%; }
-  .clear:hover { background: #65656b; }
-  .scope { gap: 5px; font-size: 14px; font-weight: 500; border-radius: 9px; padding: 3px 8px; }
-  .results { display: grid; grid-template-columns: 54% 1fr; border-top: 1px solid var(--line); animation: expand .18s ease-out; }
+  .shortcuts button { width: var(--diameter); color: #ffffffbf; transition: background .16s, color .16s, transform .16s; }
+  .shortcuts button:is(:hover,:focus-visible,[aria-pressed=true]) { background: #303033ed; color: white; }
+  .shortcuts button:active { transform: scale(.94); }
+  .shortcuts button[aria-pressed=true] { box-shadow: inset 0 0 0 2px #fff9, 0 3px 12px #10111130; }
+  .clear { width: 24px; height: 24px; background: #fff3; color: white; border-radius: 50%; }
+  @media(min-width: 576px) {
+    .key-hint:not([hidden]) + .clear { display: none; }
+  }
+  .clear:hover { background: #ffffff55; }
+  .results {
+    display: grid; grid-template-columns: 54% 1fr; margin-top: 10px; overflow: hidden;
+    border: 1px solid var(--rim, #ffffff90); border-radius: 24px;
+    background: var(--glass); backdrop-filter: blur(36px) saturate(170%);
+    box-shadow: 0 0 0 1px #11121b25, 0 2px 5px #10121b18, 0 24px 64px -8px #11131a45;
+    animation: expand .18s ease-out;
+  }
+  .cover { flex: none; border-radius: 6px; object-fit: cover; background: var(--line); }
+  .command-list li > :global(.play) { margin-left: auto; }
+  .preview[data-playlist] .art :global(img) { max-height: 162px; aspect-ratio: 1; }
+  .preview[data-playlist] .go { color: white; background: #12763a; border-radius: 30px; padding: 5px 14px; }
   .matches { display: flex; flex-direction: column; height: min(370px, 100dvh - 120px); min-width: 0; }
   .section-label { padding: 11px 20px 5px; color: var(--secondary); font-size: 12px; font-weight: 550; line-height: 18px; }
   .command-list { list-style: none; padding: 0 8px 8px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #86868a66 transparent; }
@@ -229,20 +262,24 @@ const items: Item[] = [
   .empty { grid-column: 1/-1; padding: 32px 12px; text-align: center; color: var(--secondary); font-size: 15px; }
   .command-status:not(:empty) { position: fixed; bottom: 8vh; left: 50%; transform: translateX(-50%); background: var(--foreground); color: var(--background); padding: 9px 18px; font-size: 14px; border-radius: 24px; z-index: 20; }
   @media(max-width: 640px), (max-height: 540px) {
-    .command-menu { inset-block-start: clamp(10px, 8dvh, 56px); border-radius: 19px; }
-    .search-bar { height: 60px; gap: 10px; padding: 0 14px; }
+    .command-menu { inset-block-start: clamp(10px, 8dvh, 56px); --diameter: 52px; }
+    .search-bar { gap: 10px; padding: 0 14px; }
     .search-bar :global(.lens) { width: 23px; }
     .command-input,.completion { font-size: 21px; }
-    .shortcuts button { width: 31px; }
+    .launcher,.shortcuts { gap: 7px; }
+    .shortcuts :global(svg) { width: 22px; }
     .results { grid-template-columns: 1fr; }
     .preview { display: none; }
-    .matches { height: auto; max-height: min(410px, var(--visible-height, 100dvh) - clamp(10px, 8dvh, 56px) - 74px); }
+    .matches { height: auto; max-height: min(410px, var(--visible-height, 100dvh) - clamp(10px, 8dvh, 56px) - 80px); }
     .command-list li { min-height: 44px; }
     .title { white-space: normal; overflow-wrap: anywhere; }
   }
-  @media(max-width: 470px) {
-    .shortcuts button:not(:last-child) { display: none; }
-    .shortcuts button:last-child { display: grid; }
+  @media(max-width: 575px) {
+    .launcher { flex-direction: column; gap: 10px; }
+    .search-bar { flex: none; width: 100%; }
+    .shortcuts { gap: 10px; }
+    .launcher:has([aria-expanded=true]) .shortcuts,.key-hint { display: none; }
+    .results { border-radius: 18px; }
   }
   @media(max-width: 350px) {
     .command-menu { width: calc(100vw - 18px); }
@@ -250,10 +287,10 @@ const items: Item[] = [
   }
   @media(max-height: 300px) {
     .command-menu { inset-block-start: 6px; }
-    .search-bar { height: 46px; }
+    .command-menu { --diameter: 46px; }
     .section-label { display: none; }
     .command-list { padding-top: 4px; }
-    .matches { max-height: calc(var(--visible-height, 100dvh) - 64px); }
+    .matches { max-height: calc(var(--visible-height, 100dvh) - 72px); }
   }
   @keyframes appear { from { opacity: 0; transform: scale(.96) translateY(-5px); } }
   @keyframes expand { from { opacity: 0; transform: translateY(-5px); } }

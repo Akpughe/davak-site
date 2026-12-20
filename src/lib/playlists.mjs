@@ -61,3 +61,12 @@ export function shuffledPicks(tracks) {
     return pick;
   };
 }
+
+/** @param {string} title */
+export function playlistSearchInfo(title) {
+  const date = playlistDate(title);
+  const detail = date ? months[date.month] + ' ' + date.year : 'Spotify playlist';
+  const shortDate = date ? months[date.month].slice(0, 3) + String(date.year).slice(-2) : '';
+  const keywords = ['spotify playlists play', detail, shortDate, shortDate.slice(-2)].join(' ');
+  return {detail, keywords};
+}

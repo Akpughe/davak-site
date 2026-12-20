@@ -40,7 +40,8 @@ import { profile } from '../lib/site';
 
 <script>
   import saved from '../data/spotify.json';
-  import { groupByYear, mergePlaylists, months } from '../lib/playlists.mjs';
+  import { refreshPlaylists } from '../lib/playlist-library';
+  import { groupByYear, months } from '../lib/playlists.mjs';
 
   document.addEventListener('astro:page-load', () => {
     const music = document.querySelector<HTMLElement>('#music');
@@ -111,22 +112,17 @@ import { profile } from '../lib/site';
 
     async function refresh() {
       if (document.hidden || !music?.isConnected) return;
-      try {
-        const response = await fetch('/api/playlists', {signal: AbortSignal.timeout(7000)});
-        if (!response.ok) return;
-        const latest: typeof saved = await response.json();
-        const next = mergePlaylists(latest, saved);
-        if (JSON.stringify(next) === JSON.stringify(collection)) return;
-        collection = next;
-        recent.querySelectorAll<HTMLAnchorElement>('.record').forEach((link, i) => {
-          const {id, title, cover} = collection[i];
-          link.href = 'https://open.spotify.com/playlist/' + id;
-          link.dataset.playlist = id;
-          link.querySelector('.title')!.textContent = title;
-          link.querySelector('img')!.src = cover;
-        });
-        if (!archive.hidden) displayYear();
-      } catch { /* Keep the last usable collection when Spotify is unavailable. */ }
+      const next = await refreshPlaylists();
+      if (!music.isConnected || next === collection) return;
+      collection = next;
+      recent.querySelectorAll<HTMLAnchorElement>('.record').forEach((link, i) => {
+        const {id, title, cover} = collection[i];
+        link.href = 'https://open.spotify.com/playlist/' + id;
+        link.dataset.playlist = id;
+        link.querySelector('.title')!.textContent = title;
+        link.querySelector('img')!.src = cover;
+      });
+      if (!archive.hidden) displayYear();
     }
 
     refresh();

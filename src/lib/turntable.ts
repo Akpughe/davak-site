@@ -1,33 +1,9 @@
+import { getSpotify, type Controller } from './spotify-embed';
 import tracks from '../data/tracks.json';
 import playlists from '../data/spotify.json';
 import { shuffledPicks } from './playlists.mjs';
 
 type Song = typeof tracks[number];
-type Playback = { isPaused: boolean; isBuffering: boolean; duration: number; position: number; playingURI: string };
-interface Controller {
-  resume(): void;
-  pause(): void;
-  destroy(): void;
-  addListener(event: 'ready', callback: () => void): void;
-  addListener(event: 'playback_update', callback: (event: {data: Playback}) => void): void;
-}
-interface SpotifyAPI {
-  createController(node: HTMLElement, options: {uri: string; width: number; height: number}, callback: (controller: Controller) => void): void;
-}
-
-let sdk: Promise<SpotifyAPI> | undefined;
-function getSpotify() {
-  if (sdk) return sdk;
-  sdk = new Promise<SpotifyAPI>((resolve, reject) => {
-    const script = document.createElement('script');
-    const global = window as Window & {onSpotifyIframeApiReady?: (api: SpotifyAPI) => void};
-    global.onSpotifyIframeApiReady = resolve;
-    script.src = 'https://open.spotify.com/embed/iframe-api/v1';
-    script.onerror = () => { sdk = undefined; script.remove(); reject(new Error('Spotify unavailable')); };
-    document.head.append(script);
-  });
-  return sdk;
-}
 
 export function setupTurntable(root: HTMLElement) {
   const find = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -150,6 +126,7 @@ export function setupTurntable(root: HTMLElement) {
   }
 
   async function shuffle() {
+    document.dispatchEvent(new Event('turntable:play'));
     reset();
     const track = nextSong();
     if (!track) return playDemo(true);
@@ -158,7 +135,6 @@ export function setupTurntable(root: HTMLElement) {
     const current = request;
     const uri = 'spotify:track:' + track.id;
     timeout = window.setTimeout(() => {
-      if (!controller) sdk = undefined;
       playDemo(true);
     }, 8000);
     try {
@@ -214,9 +190,11 @@ export function setupTurntable(root: HTMLElement) {
     else { close(); deck.focus({preventScroll: true}); }
   };
   document.addEventListener('playlist:open', pause);
+  document.addEventListener('spotlight:play', close);
   document.addEventListener('astro:before-swap', () => {
     sizing.disconnect();
     document.removeEventListener('playlist:open', pause);
+    document.removeEventListener('spotlight:play', close);
     close();
   }, {once: true});
 }

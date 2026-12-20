@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupByYear, playlistDate, mergePlaylists, shuffledPicks } from '../src/lib/playlists.mjs';
+import { groupByYear, playlistDate, playlistSearchInfo, mergePlaylists, shuffledPicks } from '../src/lib/playlists.mjs';
 import { makeSnapshot, publicPlaylists, playlistTracks } from '../scripts/spotify-source.mjs';
 
 const item = (n, title) => ({id: String(n).padStart(22,'0'), title, cover: 'https://i.scdn.co/image/' + n});
@@ -38,7 +38,7 @@ test('full refresh picks up backfills and renames and rejects incomplete reads',
   const saved = [item(2,'Feb 25'), item(3,'Jan 25')];
   const cards = [...recent, saved[0], item(3, 'Renamed'), item(4,'Jan 24')];
   assert.deepEqual(await makeSnapshot(recent,cards,saved, async () => item(4).cover),
-    [recent[0],saved[0],cards[3]]);
+    [recent[0],saved[0],cards[2],cards[3]]);
   await assert.rejects(makeSnapshot(recent,recent,saved), /Incomplete/);
 });
 
@@ -61,4 +61,12 @@ test('shuffle visits every song before repeating and handles an empty list', () 
   assert.deepEqual(new Set(first),new Set(songs));
   assert.notEqual(next().id, first.at(-1).id);
   assert.equal(shuffledPicks([])(),undefined);
+});
+
+test('playlist search includes long and compact month aliases without changing the original title', () => {
+  const mix = playlistSearchInfo("August'25");
+  assert.equal(mix.detail, 'August 2025');
+  assert.match(mix.keywords, /Aug25 25/);
+  assert.equal(playlistSearchInfo("Nov'16 '24").detail, 'November 2024');
+  assert.equal(playlistSearchInfo('Calm').detail, 'Spotify playlist');
 });

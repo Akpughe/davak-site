@@ -55,14 +55,29 @@
     "cover": "https://i.scdn.co/image/ab67616d00001e02b8bf88c15a2d8282477f7844"
   },
   {
+    "id": "37i9dQZF1CKMFBxUbxRIAg",
+    "title": "Your All-Time Top Songs",
+    "cover": "https://pickasso.spotifycdn.com/image/ab67c0de0000deef/dt/v1/img/atts/atts/default/en"
+  },
+  {
     "id": "3EKOe7MXvJkxDQxvcKJJDf",
     "title": "May'26",
     "cover": "https://i.scdn.co/image/ab67616d00001e02d9cd09fb89c473c2e6ce70b1"
   },
   {
+    "id": "3kozr1GAPzj3rLOnewfx0F",
+    "title": "Beyoncé 👸",
+    "cover": "https://i.scdn.co/image/ab67616d00001e0264e39bcda6ca921efdea9490"
+  },
+  {
     "id": "3UAg4zW0rhqQbsfRe71jim",
     "title": "April 26’",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e020010090daf44f9c81317f82cab67616d00001e021dacfbc31cc873d132958af9ab67616d00001e022a7db835b912dc5014bd37f4ab67616d00001e0295184f6a953569b683ca9a0d"
+  },
+  {
+    "id": "7BgA3YWuxw2CFXPXHsxa5u",
+    "title": "Asake ATF",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e021ee6732ccb8f07bd15b33bebab67616d00001e027c45c1c29c18a5e0b46fc117ab67616d00001e027e2b5827ffc185e44c3e6ef0ab67616d00001e02f0300e2f95fbdf24187f07cc"
   },
   {
     "id": "44mj7tjZiBG49CrWnEmKIS",
@@ -73,6 +88,11 @@
     "id": "4tHae3w0b3ZaEzWxo2xKEa",
     "title": "Feb’26",
     "cover": "https://i.scdn.co/image/ab67616d00001e020d1f3930676c34a23dbf5c46"
+  },
+  {
+    "id": "3FhuSr4kVVTeOh0HczdoJH",
+    "title": "Ye Mexico City",
+    "cover": "https://image-cdn-fa.spotifycdn.com/image/ab676d630000caeedf2aa7082e9e383427f10ebf"
   },
   {
     "id": "72Igm07pXm9Dy2MCX0J1k5",
@@ -88,6 +108,11 @@
     "id": "1CIahXFK6HCUIQfYQuAfXK",
     "title": "Dec'25",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e02084a94988541c2402615d014ab67616d00001e024522df9fc7103540be3e7950ab67616d00001e0252d33a11c8e8881f7b4e5deaab67616d00001e02fecaa7826bb0cbe139a8cb83"
+  },
+  {
+    "id": "3jxO6SRP1iEGPTEDtxDUZm",
+    "title": "MJ",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e0232a7d87248d1b75463483df5ab67616d00001e024121faee8df82c526cbab2beab67616d00001e0276bfd700e0c47fae7f2c7b75ab67616d00001e02eb15b69407230b713423d3cb"
   },
   {
     "id": "7rrog9TjZ0lb7hxdWxvpwK",
@@ -120,6 +145,16 @@
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e02065650b72a110b1c120f355dab67616d00001e023504664c17b7b99a3cb7d116ab67616d00001e028edfb55e1c4fa6b38df881e6ab67616d00001e02eaa1ace5a36e15f160c6258b"
   },
   {
+    "id": "4feFj3pPDZATbXJuGUu3MJ",
+    "title": "Afrobeat and Hip Hop Mix with Rema, Davido, Wizkid, and Break Me Down",
+    "cover": "https://image-cdn-ak.spotifycdn.com/image/ab676d630000caee0b3198a3c8ef3788ac5e964a"
+  },
+  {
+    "id": "2NFppdSDztXLR7IZ0AGjHq",
+    "title": "Top Afrobeat 2025 with Rema, Victory, and Gimme Dat",
+    "cover": "https://image-cdn-fa.spotifycdn.com/image/ab676d630000caeea74723521ffd653dd875b52d"
+  },
+  {
     "id": "6sMQVCxOYccESdT0rV5ncL",
     "title": "May'25",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e021dee1b62d81e4b9249af483cab67616d00001e026f08cb928797a4703ebd9b94ab67616d00001e027b398f1df8f3b88325b3dca6ab67616d00001e029e23d78fb4c832960e2149df"
@@ -135,6 +170,11 @@
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e023de7e97b3e5aa3eaccfc19ecab67616d00001e0259a428dc7ef8e0c12b0fe18aab67616d00001e028733f2e8a1db14bd2f9e9033ab67616d00001e02f5e02021c8f1cbe81aeec817"
   },
   {
+    "id": "2UnKVB7q2cQ1bxAkecBACD",
+    "title": "Sampling",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e022090f4f6cc406e6d3c306733ab67616d00001e0226f7f19c7f0381e56156c94aab67616d00001e0252e61456aa4995ba48d94e30ab67616d00001e02e521b35f461062a93d1a8d1a"
+  },
+  {
     "id": "3x3zjsG0NrJZKoR2Fo2O3D",
     "title": "Feb'25",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e020eef59a6096ed7be10d91d3eab67616d00001e0268c24e946ccd186517b43067ab67616d00001e0278a03d7f7d7afe1a6ba4d097ab67616d00001e02ea0646b1e7a4e5d5732d8c87"
@@ -143,6 +183,16 @@
     "id": "4F5Hq1z1OqqyDLPQq775Ud",
     "title": "Jan'25",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e021c94afbc54438e376dca8f47ab67616d00001e0234cd1147f5f7060a52784b5bab67616d00001e029139378142c3cb1e9d9a2576ab67616d00001e02a0cb974834e04f46b63b99a8"
+  },
+  {
+    "id": "3NqY3z27WRQAJrzOcrKlk7",
+    "title": "Afro Deck Jam 2",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e0259c19216c97e0fb203338f1aab67616d00001e027c45c1c29c18a5e0b46fc117ab67616d00001e02a414c39b422687ae4ec0d91bab67616d00001e02b54e16ded272e0223b1427e0"
+  },
+  {
+    "id": "60lh9mT8zcGn5aUjbrJuLK",
+    "title": "Afro Dec Jam",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e02385362249ee6a9c3244837caab67616d00001e0276b230f411ed2d33f3bc2c46ab67616d00001e02d56801e17294497c17756e9bab67616d00001e02ef84bf1ddde412e0d7ca0231"
   },
   {
     "id": "3UCDeL1TigXKXFwt18cP7Z",
@@ -170,6 +220,21 @@
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e0272042a9376198a9514a3f1ecab67616d00001e02a6f439c8957170652f9410e2ab67616d00001e02b19648610030f3da0b4e5cb6ab67616d00001e02e7d9598640beb1547203ebdf"
   },
   {
+    "id": "01DWNjeITgcoUGvPqMLnCR",
+    "title": "001 OBO",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e0219d879bdcbac2d46db7adfebab67616d00001e02adfc1ac5836f96adac580271ab67616d00001e02ddbbec8ef7abd122c07854feab67616d00001e02ed42a4c37a3258ac518e731d"
+  },
+  {
+    "id": "6obSsIr4pSBhwWAX4tbXp6",
+    "title": "Rema Fav'",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e021abcb8c283524f6c252b920eab67616d00001e0242ddfda3c299599d0e24ed58ab67616d00001e0254e78c983d90e5a411ff3ac6ab67616d00001e028c79f932a01bdc3ee3eeed70"
+  },
+  {
+    "id": "4UopC7L2odM9zJMcQkl4Si",
+    "title": "Old Jams HIP/HOP",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e02506c4cc93e5a6234164125e1ab67616d00001e0276bfd700e0c47fae7f2c7b75ab67616d00001e02d81a092eb373ded457d94eecab67616d00001e02d843fabb75fef14010e30cae"
+  },
+  {
     "id": "5wYVuEpzWFomN4NhOSc5ep",
     "title": "August'24",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e02049d70defd1c58ffb1165cdeab67616d00001e020853993568aa52ab9087da21ab67616d00001e0220e70d35729947a2c5620a52ab67616d00001e024c62a9899f3f7b5cb134c182"
@@ -190,6 +255,11 @@
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e022887f8c05b5a9f1cb105be29ab67616d00001e027842fd51802451ff61483dcfab67616d00001e029478c87599550dd73bfa7e02ab67616d00001e02b12705a330af794d79d47c25"
   },
   {
+    "id": "1niA5QYkNIzoLZxdX1WDqC",
+    "title": "American Prometheus",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e022d5c7b314b4b75b8cead85a3ab67616d00001e024c0a15b48be85a3e54421231ab67616d00001e026e752e2a440ea3f22c7c7011ab67616d00001e02af634982d9b15de3c77f7dd9"
+  },
+  {
     "id": "3aH84q22Gq8EHpYPNmR3tB",
     "title": "April'24",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e020a50830179e52a80cbc8d54eab67616d00001e0217b01eba97b6505a556c9d59ab67616d00001e024ae1c4c5c45aabe565499163ab67616d00001e02651e1dbc0b5218f2306181a1"
@@ -203,6 +273,16 @@
     "id": "4vuE5C0oNVCXxmMnMJEbFD",
     "title": "Feb'24",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e02049d70defd1c58ffb1165cdeab67616d00001e02101d10cffab5b0de39c2eae4ab67616d00001e027e4d9f2b77109ba3380662baab67616d00001e02e8c28f8fe555dff345e58399"
+  },
+  {
+    "id": "74NiaA9Pv4OJlbiuhoFIU2",
+    "title": "All I Want for Christmas Is You",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e020c053ee476f7ce576369241eab67616d00001e02a1db745e63940bc06985dea5ab67616d00001e02af0aff7f601df9ed6d2d531dab67616d00001e02c0862332847213b151ffab31"
+  },
+  {
+    "id": "6TBsNiWhhtPe7R3zQmFSRM",
+    "title": "Mix",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e02bfcb8d00cee4f8257a6b7fe1ab67616d00001e02cc3d533fe5b5af26526f10dfab67616d00001e02e19b1b51cdd35051e17cf6dcab67616d00001e02f5fa99a449e4262f628f41a3"
   },
   {
     "id": "1xjYnJM9ikILVenJjNPrE3",
@@ -245,6 +325,11 @@
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e02046527a9c176f7c2916f3530ab67616d00001e0244059289e33880528f56580dab67616d00001e02da5b9c1eb275d48e14d25f3eab67616d00001e02e3a09a9ae3f1fa102c110e60"
   },
   {
+    "id": "5iMtL9gNeYlYSjZefuqEzP",
+    "title": "Drake 101",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e026443676b54522a86f6323e65ab67616d00001e028dc0d801766a5aa6a33cbe37ab67616d00001e029416ed64daf84936d89e671cab67616d00001e02cd945b4e3de57edd28481a3f"
+  },
+  {
     "id": "4QbqubhB1xGN4fTe3zh8GW",
     "title": "May'23",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e021abcb8c283524f6c252b920eab67616d00001e0239aa8844ba9b1d7c3609b18dab67616d00001e026cded51479ec71c6f6aa9522ab67616d00001e02adfc1ac5836f96adac580271"
@@ -253,6 +338,11 @@
     "id": "26VXr21q0NcbBJBZzd6L3K",
     "title": "Apr 23",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e02445b51a80b7faf001a554632ab67616d00001e02b097769d5146b65f389b7759ab67616d00001e02e3d0be8859fc9b97c2a8a43eab67616d00001e02fdb432a7f469d343d2a0113a"
+  },
+  {
+    "id": "7IdmYNFw5kSNAOdUxWg9Rp",
+    "title": "Ye'",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e021bb797bbfe2480650b6c2964ab67616d00001e0225b055377757b3cdd6f26b78ab67616d00001e022a7db835b912dc5014bd37f4ab67616d00001e02d9194aa18fa4c9362b47464f"
   },
   {
     "id": "7ojhFF7DjXO7U0J1B5gQyF",
@@ -268,5 +358,60 @@
     "id": "4f08Bd2WzAzagp6SohIk06",
     "title": "Jan23",
     "cover": "https://mosaic.scdn.co/300/ab67616d00001e0279476cf856443329e6c52c04ab67616d00001e02992a1f56ac5382848277cff2ab67616d00001e02ab5fa820a58fbae783f08981ab67616d00001e02d5753d6c7e44c0b5f92157ad"
+  },
+  {
+    "id": "15c9wZYazZPHD7Uv4v9CRP",
+    "title": "My Shazam Tracks",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e029870663e8a270fe189a161daab67616d00001e02a15480eec7fa4085d83ddb2dab67616d00001e02de79f330bc297af3fae736daab67616d00001e02f18e14251caccbf310cbe281"
+  },
+  {
+    "id": "3Dw3wvw8yOobrLB5lCIEH7",
+    "title": "The (W)Rap",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e02b6ef2ebd34efb08cb76f6eecab67616d00001e02c08d5fa5c0f1a834acef5100ab67616d00001e02c6338d684995af10c2bf0533ab67616d00001e02cd945b4e3de57edd28481a3f"
+  },
+  {
+    "id": "0U28074aygIkYXhEo7FFjW",
+    "title": "Billie",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e0231aa3ebe23f59778bff800c9ab67616d00001e023696096119ef08824cf85edeab67616d00001e0268050d73feb9432128247f24ab67616d00001e027a4781629469bb83356cd318"
+  },
+  {
+    "id": "2MACc7P3ESIvk7ylifxKA9",
+    "title": "Nov",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e0214b7b2a920a41166d53ddd49ab67616d00001e024718e2b124f79258be7bc452ab67616d00001e027b9888dc365b8f957c63df14ab67616d00001e0282ce362511fb3d9dda6578ee"
+  },
+  {
+    "id": "43vmtl0n3ahGJIAqXIDQ5Z",
+    "title": "Naij",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e0210a1d0742d8081a655797b17ab67616d00001e02986b9f3842a95646bed9ac9aab67616d00001e02ac257609c7b18e5c1e0cac34ab67616d00001e02d6f0358b1f98d69318256b7b"
+  },
+  {
+    "id": "04X3qd121uqO54ZzmywoRc",
+    "title": "October fav",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e021f6a2a40bb692936879db730ab67616d00001e0299a2fdbc50b138f6f2cb8859ab67616d00001e02a935e4689f15953311772cc4ab67616d00001e02f24c7321eabddffc3829676b"
+  },
+  {
+    "id": "7B5f9TngN9sgH7eTJTIPA9",
+    "title": "Kanye & JayZ",
+    "cover": "https://i.scdn.co/image/ab67616d00001e020d1d6e9325275f104f8e33f3"
+  },
+  {
+    "id": "1o7YknGO5xcVwWoKL9cvzO",
+    "title": "Drum loops",
+    "cover": "https://i.scdn.co/image/ab67616d00001e0274e53ff53bf42b32c7140363"
+  },
+  {
+    "id": "0nDiMF5E2FDcog4WxAE2Rz",
+    "title": "DRNL",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e029ba41d0446dee0141062bbe1ab67616d00001e02c7ea04a9b455e3f68ef82550ab67616d00001e02ef9ad61e2a4f15606fd4ab15ab67616d00001e02f2b55cfff049e03f92834b50"
+  },
+  {
+    "id": "7hugDLlvl3q1C2EU5KRzDU",
+    "title": "Calm",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e0208596cc28b9f5b00bfe08ae7ab67616d00001e023f8f21a670612ce63c12b57dab67616d00001e027aede4855f6d0d738012e2e5ab67616d00001e02bba7cfaf7c59ff0898acba1f"
+  },
+  {
+    "id": "26lQ104Y4vzB25bumZcnRr",
+    "title": "Oldies",
+    "cover": "https://mosaic.scdn.co/300/ab67616d00001e02472fbc1d5743c7d3c75b9ec0ab67616d00001e0267c1113f55ab816ef61d3993ab67616d00001e026a517dbfbf1b7e1b70b5b9dcab67616d00001e0270b8fa43ae7b269ecbaccdbe"
   }
 ]
